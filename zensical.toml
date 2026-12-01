@@ -18,6 +18,11 @@ nav = [
   { "7. S3 – rodzaje bucketów" = "s3-rodzaje-bucketow.md" },
   { "8. S3 – General purpose" = "s3-general-purpose.md" },
   { "9. CloudFront" = "cloudfront-s3.md" },
+  { "10. Route 53 – opis" = "route53-opis.md" },
+  { "11. Route 53 – rekord" = "route53-rekord.md" },
+  { "12. ACM – opis" = "acm-opis.md" },
+  { "13. ACM – certyfikat" = "acm-certyfikat.md" },
+  { "14. CloudFront – domena" = "cloudfront-domena.md" },
 ]
 
 [project.theme]
