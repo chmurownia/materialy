@@ -28,17 +28,13 @@ Potrzebujesz bucketu z plikiem `index.html` z [poprzedniej strony](s3-general-pu
 1. Zaloguj się przez [malek.awsapps.com/start](https://malek.awsapps.com/start/) i otwórz konsolę AWS.
 2. W wyszukiwarce wpisz **CloudFront** i otwórz usługę. CloudFront jest usługą globalną, więc nie wybierasz dla niej regionu.
 3. Kliknij **Create distribution**.
-4. Jeśli konsola zapyta o plan cenowy, wybierz najtańszy dostępny (np. **Free**), jeśli prowadzący nie poda innego.
+4. Jeśli konsola zapyta o plan cenowy, wybierz najtańszy dostępny (np. **Free**).
 5. W polu *Distribution name* wpisz nazwę, np. `strona-twoj-login`.
 6. W wyborze typu źródła (*Origin type*) wskaż **Amazon S3**.
 7. W polu *S3 origin* kliknij **Browse S3** i wybierz swój bucket.
 8. Zaznacz opcję **Allow private S3 bucket access to CloudFront** (zalecana). Konsola utworzy wtedy Origin Access Control.
-9. W ustawieniach domyślnego zachowania (*Viewer protocol policy*) wybierz **Redirect HTTP to HTTPS**.
+9. Zaznacz opcję **Use recommended cache settings tailored to serving S3 content**. Ta konfiguracja domyślnie przekierowuje HTTP na HTTPS (*Viewer protocol policy*: **Redirect HTTP to HTTPS**), więc nie musisz tego ustawiać ręcznie.
 10. Pozostałe ustawienia zostaw domyślne i kliknij **Create distribution**.
-
-!!! warning "Nie wybieraj adresu „website endpoint”"
-
-    Jako origin wybierz bucket z listy, a nie adres w postaci `bucket.s3-website-region.amazonaws.com`. Ten drugi działa tylko z publicznym bucketem i nie współpracuje z OAC.
 
 !!! note "Wygląd konsoli"
 

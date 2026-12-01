@@ -101,8 +101,6 @@ Płacisz osobno za:
 - **żądania** (np. `PUT`, `GET`, `LIST`),
 - **transfer danych na zewnątrz** AWS (wgrywanie do S3 jest darmowe, pobieranie do internetu płatne).
 
-Konto szkolne ma budżet ograniczony, więc usuń zasoby po ćwiczeniach.
-
 ## Ćwiczenie: pierwszy bucket
 
 1. Zaloguj się przez [malek.awsapps.com/start](https://malek.awsapps.com/start/) i otwórz konsolę AWS.
