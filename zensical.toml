@@ -15,6 +15,9 @@ nav = [
   { "4. Push" = "push-actions.md" },
   { "5. Release" = "release-actions.md" },
   { "6. Klonowanie" = "klonowanie.md" },
+  { "7. S3 – rodzaje bucketów" = "s3-rodzaje-bucketow.md" },
+  { "8. S3 – General purpose" = "s3-general-purpose.md" },
+  { "9. CloudFront" = "cloudfront-s3.md" },
 ]
 
 [project.theme]
