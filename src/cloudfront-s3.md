@@ -125,4 +125,4 @@ Dystrybucję trzeba najpierw wyłączyć, a dopiero potem usunąć.
     Adres `*.cloudfront.net` jest długi i trudny do zapamiętania. Na kolejnej części podepniemy własną nazwę domeny przez **Route 53**.
 
 [← S3 General purpose](s3-general-purpose.md){ .md-button }
-[Na stronę główną](index.md){ .md-button .md-button--primary }
+[Dalej: Route 53 →](route53-opis.md){ .md-button .md-button--primary }
