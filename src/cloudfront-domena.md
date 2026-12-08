@@ -11,6 +11,8 @@ Dotąd strona działała pod adresem `*.cloudfront.net`. Teraz dodasz do dystryb
 
 Razem z rekordem Route 53 ze strony 11 całość wygląda tak: **użytkownik** → Route 53 (nazwa) → CloudFront (certyfikat HTTPS) → prywatny bucket S3.
 
+![Architektura: użytkownik, Route 53, CloudFront z certyfikatem ACM i prywatny bucket S3](assets/architektura-domena.svg)
+
 ## Zanim zaczniesz
 
 Sprawdź, czy masz:

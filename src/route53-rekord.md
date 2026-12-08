@@ -10,6 +10,8 @@ Utworzysz nazwę `<imie>.<nazwa-zespolu>.chmurownia.org`, która wskaże na Twoj
 
     Ćwiczenie zakłada, że na koncie istnieje strefa hostowana (*hosted zone*) o nazwie `<nazwa-zespolu>.chmurownia.org`. Jeśli Twoja strefa nazywa się inaczej, zmień nazwy odpowiednio. Prowadzący poda właściwą.
 
+![Rekord A typu Alias w Route 53 wskazujący na dystrybucję CloudFront](assets/route53-alias.svg)
+
 ## Zanim zaczniesz
 
 Potrzebujesz:

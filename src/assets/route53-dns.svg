@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-labelledby="t d">
+  <title id="t">Jak działa zapytanie DNS i co zawiera strefa w Route 53</title>
+  <desc id="d">Przeglądarka pyta resolver DNS, resolver pyta Route 53, a odpowiedź z adresem wraca do przeglądarki. Poniżej przykładowa strefa z rekordami NS, SOA, A (Alias) i CNAME.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <style>
+      text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:#0f172a}
+      .h{font-size:17px;font-weight:700}
+      .s{font-size:14px;fill:#475569}
+      .l{font-size:13px;font-weight:600;fill:#334155}
+      .m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+    </style>
+  </defs>
+  <rect width="900" height="480" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <text x="450" y="34" text-anchor="middle" class="h">Jak działa zapytanie DNS</text>
+
+  <rect x="30" y="60" width="200" height="90" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="130" y="97" text-anchor="middle" class="h">Przeglądarka</text>
+  <text x="130" y="121" text-anchor="middle" class="s">chce otworzyć stronę</text>
+
+  <rect x="350" y="60" width="200" height="90" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="450" y="97" text-anchor="middle" class="h">Resolver DNS</text>
+  <text x="450" y="121" text-anchor="middle" class="s">np. sieć szkolna</text>
+
+  <rect x="670" y="60" width="200" height="90" rx="10" fill="#f5f0ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="770" y="97" text-anchor="middle" class="h">Route 53</text>
+  <text x="770" y="121" text-anchor="middle" class="s">serwer autorytatywny</text>
+
+  <line x1="232" y1="90" x2="346" y2="90" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="290" y="80" text-anchor="middle" class="l">1. pytanie</text>
+  <line x1="346" y1="122" x2="232" y2="122" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="290" y="142" text-anchor="middle" class="l">4. adres IP</text>
+
+  <line x1="552" y1="90" x2="666" y2="90" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="610" y="80" text-anchor="middle" class="l">2. pytanie</text>
+  <line x1="666" y1="122" x2="552" y2="122" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="610" y="142" text-anchor="middle" class="l">3. odpowiedź</text>
+
+  <text x="450" y="188" text-anchor="middle" class="s">Pytanie: jaki adres ma jan.zespol.chmurownia.org?</text>
+
+  <rect x="30" y="215" width="840" height="245" rx="10" fill="#faf7ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="50" y="244" class="h">Strefa publiczna (hosted zone): zespol.chmurownia.org</text>
+
+  <line x1="50" y1="262" x2="850" y2="262" stroke="#c4b5fd"/>
+  <text x="50" y="284" class="l">NAZWA</text>
+  <text x="400" y="284" class="l">TYP</text>
+  <text x="500" y="284" class="l">WARTOŚĆ</text>
+  <line x1="50" y1="292" x2="850" y2="292" stroke="#c4b5fd"/>
+
+  <text x="50" y="320" class="m">zespol.chmurownia.org</text>
+  <text x="400" y="320" class="m">NS</text>
+  <text x="500" y="320" class="s">4 serwery DNS strefy (tworzone automatycznie)</text>
+
+  <text x="50" y="352" class="m">zespol.chmurownia.org</text>
+  <text x="400" y="352" class="m">SOA</text>
+  <text x="500" y="352" class="s">dane techniczne strefy (automatycznie)</text>
+
+  <text x="50" y="384" class="m">jan.zespol.chmurownia.org</text>
+  <text x="400" y="384" class="m">A</text>
+  <text x="500" y="384" class="s">Alias → dystrybucja CloudFront</text>
+
+  <text x="50" y="416" class="m">_abc.jan.zespol.chmurownia.org</text>
+  <text x="400" y="416" class="m">CNAME</text>
+  <text x="500" y="416" class="s">weryfikacja certyfikatu w ACM</text>
+
+  <text x="50" y="446" class="s">Rekordy NS i SOA zostaw bez zmian. Pozostałe rekordy tworzysz sam.</text>
+</svg>

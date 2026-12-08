@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-labelledby="t d">
+  <title id="t">Rekord A typu Alias w Route 53 wskazuje na dystrybucję CloudFront</title>
+  <desc id="d">Użytkownik wpisuje nazwę jan.zespol.chmurownia.org. Route 53 zawiera rekord A typu Alias, który wskazuje na dystrybucję CloudFront i zwraca adresy jej lokalizacji brzegowych.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <style>
+      text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:#0f172a}
+      .h{font-size:17px;font-weight:700}
+      .s{font-size:14px;fill:#475569}
+      .l{font-size:13px;font-weight:600;fill:#334155}
+      .m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+    </style>
+  </defs>
+  <rect width="900" height="330" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <rect x="30" y="70" width="170" height="110" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="115" y="108" text-anchor="middle" class="h">Użytkownik</text>
+  <text x="115" y="132" text-anchor="middle" class="s">wpisuje w</text>
+  <text x="115" y="152" text-anchor="middle" class="s">przeglądarce adres</text>
+
+  <rect x="290" y="40" width="300" height="170" rx="10" fill="#f5f0ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="440" y="68" text-anchor="middle" class="h">Route 53: strefa zespołu</text>
+  <rect x="308" y="84" width="264" height="106" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+  <text x="320" y="108" class="l">Rekord</text>
+  <text x="320" y="128" class="m">jan.zespol.chmurownia.org</text>
+  <text x="320" y="152" class="s">Typ: A</text>
+  <text x="320" y="172" class="s">Alias: tak</text>
+
+  <rect x="680" y="70" width="190" height="110" rx="10" fill="#f5f0ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="775" y="108" text-anchor="middle" class="h">CloudFront</text>
+  <text x="775" y="132" text-anchor="middle" class="s">dystrybucja</text>
+  <text x="775" y="152" text-anchor="middle" class="m">d111…cloudfront.net</text>
+
+  <line x1="202" y1="125" x2="286" y2="125" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="244" y="112" text-anchor="middle" class="l">pyta DNS</text>
+
+  <line x1="592" y1="125" x2="676" y2="125" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="634" y="112" text-anchor="middle" class="l">Alias</text>
+
+  <rect x="30" y="236" width="840" height="64" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="50" y="262" class="s">Alias nie zawiera adresu IP. Route 53 sam sprawdza, jakie adresy ma dystrybucja CloudFront,</text>
+  <text x="50" y="284" class="s">i zwraca je w odpowiedzi. Zapytania do takiego aliasu są bezpłatne.</text>
+</svg>
