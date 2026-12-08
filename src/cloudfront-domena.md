@@ -102,4 +102,4 @@ Po ćwiczeniach:
 4. Opróżnij i usuń bucket S3.
 
 [← ACM – certyfikat](acm-certyfikat.md){ .md-button }
-[Na stronę główną](index.md){ .md-button .md-button--primary }
+[Dalej: CI/CD GitHub → S3 →](cicd-github-s3.md){ .md-button .md-button--primary }
