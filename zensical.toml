@@ -23,6 +23,7 @@ nav = [
   { "12. ACM – opis" = "acm-opis.md" },
   { "13. ACM – certyfikat" = "acm-certyfikat.md" },
   { "14. CloudFront – domena" = "cloudfront-domena.md" },
+  { "15. CI/CD GitHub → S3" = "cicd-github-s3.md" },
 ]
 
 [project.theme]

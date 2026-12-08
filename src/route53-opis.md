@@ -12,6 +12,8 @@ Gdy wpisujesz adres w przeglądarce:
 2. Resolver pyta kolejno serwery nadrzędne, aż trafi do serwera, który odpowiada za Twoją domenę.
 3. Ten serwer zwraca odpowiedź (rekord), a przeglądarka łączy się z podanym adresem.
 
+![Przebieg zapytania DNS: przeglądarka, resolver DNS i Route 53, oraz przykładowa strefa z rekordami NS, SOA, A i CNAME](assets/route53-dns.svg)
+
 ## Czym jest Route 53
 
 **Amazon Route 53** to usługa AWS, która działa jako autorytatywny serwer DNS. Nazwa pochodzi od portu 53, na którym działa DNS. Route 53 robi trzy rzeczy:

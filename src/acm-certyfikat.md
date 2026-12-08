@@ -6,6 +6,8 @@
 
     Certyfikat dla CloudFront musi leżeć w regionie **US East (N. Virginia) – `us-east-1`**. CloudFront nie widzi certyfikatów z innych regionów, w tym z `us-east-2` (Ohio). Cały ten krok wykonaj w `us-east-1`.
 
+![Certyfikat z us-east-1 jest widoczny dla CloudFront, certyfikat z us-east-2 nie](assets/acm-region.svg)
+
 ## Zanim zaczniesz
 
 Potrzebujesz:

@@ -42,6 +42,8 @@ Zanim ACM wystawi certyfikat, musisz udowodnić, że domena należy do Ciebie. D
 - **DNS validation (zalecana).** ACM podaje rekord CNAME, który dodajesz do strefy DNS. Gdy istnieje, domena jest zweryfikowana. Rekord zostaw na stałe, bo dzięki niemu certyfikat odnawia się sam. W Route 53 dodasz go jednym kliknięciem.
 - **Email validation.** ACM wysyła wiadomość na adresy administracyjne domeny. Wymaga ręcznego potwierdzania.
 
+![Weryfikacja domeny w ACM metodą DNS: rekord CNAME w Route 53 i status certyfikatu](assets/acm-weryfikacja-dns.svg)
+
 ## Nazwy w certyfikacie
 
 - **Pojedyncza nazwa:** `jan.zespol.chmurownia.org`.

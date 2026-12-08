@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-labelledby="t d">
+  <title id="t">CloudFront widzi tylko certyfikaty z regionu us-east-1</title>
+  <desc id="d">Certyfikat ACM w regionie us-east-1 (N. Virginia) można przypisać do dystrybucji CloudFront. Certyfikat z us-east-2 (Ohio) nie pojawia się na liście w CloudFront.</desc>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker>
+    <style>
+      text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:#0f172a}
+      .h{font-size:17px;font-weight:700}
+      .s{font-size:14px;fill:#475569}
+      .l{font-size:13px;font-weight:600}
+      .m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+    </style>
+  </defs>
+  <rect width="900" height="380" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <rect x="30" y="30" width="330" height="140" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+  <text x="50" y="58" class="h">US East (N. Virginia)</text>
+  <text x="50" y="80" class="m">us-east-1</text>
+  <rect x="50" y="98" width="290" height="56" rx="8" fill="#ffffff" stroke="#86efac"/>
+  <text x="62" y="122" class="l" style="fill:#334155">ACM: certyfikat</text>
+  <text x="62" y="142" class="s">jan.zespol.chmurownia.org</text>
+
+  <rect x="30" y="210" width="330" height="140" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="50" y="238" class="h">US East (Ohio)</text>
+  <text x="50" y="260" class="m">us-east-2</text>
+  <rect x="50" y="278" width="290" height="56" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="62" y="302" class="l" style="fill:#334155">ACM: certyfikat</text>
+  <text x="62" y="322" class="s">jan.zespol.chmurownia.org</text>
+
+  <rect x="620" y="130" width="250" height="120" rx="10" fill="#f5f0ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="745" y="170" text-anchor="middle" class="h">CloudFront</text>
+  <text x="745" y="194" text-anchor="middle" class="s">usługa globalna</text>
+  <text x="745" y="216" text-anchor="middle" class="s">czyta certyfikaty z us-east-1</text>
+
+  <line x1="362" y1="126" x2="616" y2="166" stroke="#15803d" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="470" y="124" text-anchor="middle" class="l" style="fill:#15803d">widoczny na liście</text>
+
+  <line x1="362" y1="306" x2="560" y2="230" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="7 6"/>
+  <circle cx="586" cy="220" r="17" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <path d="M578 212L594 228M594 212L578 228" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+  <text x="520" y="304" text-anchor="middle" class="l" style="fill:#b91c1c">nie pojawi się na liście</text>
+</svg>

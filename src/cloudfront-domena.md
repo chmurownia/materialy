@@ -11,6 +11,8 @@ Dotąd strona działała pod adresem `*.cloudfront.net`. Teraz dodasz do dystryb
 
 Razem z rekordem Route 53 ze strony 11 całość wygląda tak: **użytkownik** → Route 53 (nazwa) → CloudFront (certyfikat HTTPS) → prywatny bucket S3.
 
+![Architektura: użytkownik, Route 53, CloudFront z certyfikatem ACM i prywatny bucket S3](assets/architektura-domena.svg)
+
 ## Zanim zaczniesz
 
 Sprawdź, czy masz:
@@ -102,4 +104,4 @@ Po ćwiczeniach:
 4. Opróżnij i usuń bucket S3.
 
 [← ACM – certyfikat](acm-certyfikat.md){ .md-button }
-[Na stronę główną](index.md){ .md-button .md-button--primary }
+[Dalej: CI/CD GitHub → S3 →](cicd-github-s3.md){ .md-button .md-button--primary }

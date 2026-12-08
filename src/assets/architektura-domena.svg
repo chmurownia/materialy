@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d">
+  <title id="t">Architektura strony pod własną domeną: Route 53, CloudFront, ACM i S3</title>
+  <desc id="d">Użytkownik wpisuje nazwę domeny. Route 53 kieruje ją na CloudFront, który korzysta z certyfikatu ACM i pobiera pliki z prywatnego bucketu S3 przez Origin Access Control.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <style>
+      text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:#0f172a}
+      .h{font-size:17px;font-weight:700}
+      .s{font-size:14px;fill:#475569}
+      .n{font-size:14px;font-weight:700;fill:#ffffff}
+      .m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+    </style>
+  </defs>
+  <rect width="960" height="400" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <rect x="30" y="50" width="170" height="100" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="115" y="92" text-anchor="middle" class="h">Użytkownik</text>
+  <text x="115" y="116" text-anchor="middle" class="s">przeglądarka</text>
+
+  <rect x="290" y="50" width="170" height="100" rx="10" fill="#f5f0ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="375" y="92" text-anchor="middle" class="h">Route 53</text>
+  <text x="375" y="116" text-anchor="middle" class="s">nazwa domeny</text>
+
+  <rect x="550" y="50" width="170" height="100" rx="10" fill="#f5f0ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="635" y="92" text-anchor="middle" class="h">CloudFront</text>
+  <text x="635" y="116" text-anchor="middle" class="s">HTTPS i cache</text>
+
+  <rect x="780" y="50" width="150" height="100" rx="10" fill="#f0fdf4" stroke="#3f8624" stroke-width="2"/>
+  <text x="855" y="92" text-anchor="middle" class="h">Bucket S3</text>
+  <text x="855" y="116" text-anchor="middle" class="s">prywatny</text>
+
+  <line x1="202" y1="100" x2="286" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="462" y1="100" x2="546" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="722" y1="100" x2="776" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+
+  <circle cx="244" cy="76" r="13" fill="#334155"/><text x="244" y="81" text-anchor="middle" class="n">1</text>
+  <circle cx="504" cy="76" r="13" fill="#334155"/><text x="504" y="81" text-anchor="middle" class="n">2</text>
+  <circle cx="749" cy="76" r="13" fill="#334155"/><text x="749" y="81" text-anchor="middle" class="n">3</text>
+
+  <rect x="550" y="190" width="170" height="64" rx="10" fill="#fff1f2" stroke="#dd344c" stroke-width="2"/>
+  <text x="635" y="218" text-anchor="middle" class="h">ACM</text>
+  <text x="635" y="240" text-anchor="middle" class="s">certyfikat (us-east-1)</text>
+  <line x1="635" y1="188" x2="635" y2="154" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+
+  <text x="780" y="180" class="s">dostęp tylko dla CloudFront</text>
+  <text x="780" y="200" class="s">(Origin Access Control)</text>
+
+  <text x="30" y="296" class="h">Co się dzieje po kolei</text>
+  <text x="30" y="322" class="s">1. Użytkownik wpisuje https://jan.zespol.chmurownia.org. Route 53 zwraca adresy CloudFront (rekord A typu Alias).</text>
+  <text x="30" y="344" class="s">2. Przeglądarka łączy się z CloudFront po HTTPS. Certyfikat z ACM potwierdza nazwę domeny.</text>
+  <text x="30" y="366" class="s">3. Jeśli pliku nie ma w cache, CloudFront pobiera go z prywatnego bucketu S3.</text>
+</svg>
