@@ -19,7 +19,7 @@ GitHub Actions musi mieć uprawnienia do Twojego konta AWS. Są dwa sposoby:
 | **Klucze dostępu IAM** (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) | długo ważne hasło zapisane w sekretach GitHub | niezalecany: klucz może wyciec i działa, dopóki go nie usuniesz |
 | **OIDC** (OpenID Connect) | GitHub przy każdym uruchomieniu dostaje tymczasowe uprawnienia do wskazanej roli IAM | **zalecany: nie ma żadnego klucza do zapisania ani wycieku** |
 
-Użyjemy OIDC. Rola IAM ufa tokenowi z GitHuba tylko wtedy, gdy pochodzi z **Twojego repozytorium i gałęzi `main`**. Tokeny są ważne krótko (domyślnie godzinę).
+Użyjemy OIDC. Rola IAM ufa tokenowi z GitHuba tylko wtedy, gdy pochodzi z **Twojego repozytorium i wskazanego środowiska** (*environment*). Tokeny są ważne krótko (domyślnie godzinę).
 
 !!! warning "Nie zapisuj kluczy AWS w repozytorium"
 
@@ -80,42 +80,87 @@ Rola ma dostać tylko to, co jest potrzebne: zapis do jednego bucketu i odświe�
 
 3. Kliknij **Next**, jako nazwę wpisz np. `github-deploy-strona` i kliknij **Create policy**.
 
-## Krok 3. Utwórz rolę dla GitHub Actions
+## Krok 3. Sprawdź swój identyfikator `sub`
+
+Rola IAM ufa GitHubowi na podstawie **`sub`** (*subject*), czyli identyfikatora, który GitHub wysyła w tokenie OIDC. Repozytoria utworzone po **15 lipca 2026** używają nowego, „niezmiennego" formatu, w którym są **numeryczne ID organizacji i repozytorium**:
+
+```
+repo:<organizacja>@<ID_ORG>/<repozytorium>@<ID_REPO>:environment:<środowisko>
+```
+
+Przykład:
+
+```
+repo:chmurownia@331737546/demo@1391044409:environment:demo
+```
+
+!!! danger "Stary format już nie zadziała"
+
+    Jeśli w polityce zaufania roli wpiszesz stary format (np. `repo:organizacja/repozytorium:ref:refs/heads/main`), uwierzytelnienie się nie powiedzie i zobaczysz błąd:
+
+    ```
+    Not authorized to perform sts:AssumeRoleWithWebIdentity
+    ```
+
+**Jak znaleźć swój `sub`:**
+
+- **W GitHubie.** W repozytorium wejdź w *Settings → Actions → General* (sekcja dotycząca OIDC). GitHub pokazuje tam dokładny `sub`, który wysyła. Skopiuj go w całości.
+- **Z API.** Numeryczne ID pobierzesz poleceniem (podmień organizację i nazwę repozytorium):
+
+    ```bash
+    gh api repos/ORGANIZACJA/NAZWA_REPO --jq '{owner_id: .owner.id, repo_id: .id}'
+    ```
+
+    Wynik `owner_id` to `<ID_ORG>`, a `repo_id` to `<ID_REPO>`.
+
+Zapisz wartość `sub` w formacie z końcówką `:environment:demo`. Nazwę środowiska `demo` utworzysz w kroku 6.
+
+## Krok 4. Utwórz rolę dla GitHub Actions
 
 1. W IAM wybierz **Roles** → **Create role**.
 2. W *Trusted entity type* wybierz **Web identity**.
 3. W *Identity provider* wybierz `token.actions.githubusercontent.com`, a w *Audience* `sts.amazonaws.com`.
-4. W polach GitHub podaj: *GitHub organization* (Twój login lub organizacja), *GitHub repository* (nazwa repozytorium) i *GitHub branch* `main`.
+4. W polach GitHub wpisz dowolne wartości (np. swój login, nazwę repozytorium i `main`). Kreator tworzy z nich stary format `sub`, który i tak poprawisz poniżej.
 5. Kliknij **Next** i dołącz politykę `github-deploy-strona` z kroku 2.
 6. Jako nazwę roli wpisz np. `github-deploy-strona-rola` i kliknij **Create role**.
-7. Otwórz utworzoną rolę i skopiuj jej **ARN** (np. `arn:aws:iam::123456789012:role/github-deploy-strona-rola`).
 
-Kreator tworzy politykę zaufania podobną do tej. Sprawdź zakładkę **Trust relationships**:
+### Popraw politykę zaufania
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
+1. Otwórz utworzoną rolę i wejdź w zakładkę **Trust relationships**.
+2. Kliknij **Edit trust policy**.
+3. Zastąp treść poniższą, wstawiając swój numer konta i `sub` z kroku 3:
+
+    ```json
     {
-      "Effect": "Allow",
-      "Principal": {
-        "Federated": "arn:aws:iam::NUMER-KONTA:oidc-provider/token.actions.githubusercontent.com"
-      },
-      "Action": "sts:AssumeRoleWithWebIdentity",
-      "Condition": {
-        "StringEquals": {
-          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:LOGIN/REPOZYTORIUM:ref:refs/heads/main"
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "Federated": "arn:aws:iam::NUMER-KONTA:oidc-provider/token.actions.githubusercontent.com"
+          },
+          "Action": "sts:AssumeRoleWithWebIdentity",
+          "Condition": {
+            "StringEquals": {
+              "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+              "token.actions.githubusercontent.com:sub": "repo:ORGANIZACJA@ID_ORG/REPOZYTORIUM@ID_REPO:environment:demo"
+            }
+          }
         }
-      }
+      ]
     }
-  ]
-}
-```
+    ```
 
-Linia `sub` sprawia, że **tylko Twoje repozytorium i gałąź `main`** mogą użyć tej roli. Nie zmieniaj jej na wzorzec z gwiazdką.
+4. Kliknij **Update policy**.
+5. Skopiuj **ARN** roli (np. `arn:aws:iam::123456789012:role/github-deploy-strona-rola`).
 
-## Krok 4. Zapisz ustawienia w repozytorium
+Linia `sub` sprawia, że **tylko Twoje repozytorium wdrażające do środowiska `demo`** może użyć tej roli. Nie zmieniaj jej na wzorzec z gwiazdką.
+
+!!! info "Dlaczego używamy `environment`"
+
+    W workflow ustawiamy `environment: demo`. Dzięki temu token GitHuba zawiera `:environment:demo` w `sub`, a Ty ograniczasz zaufanie roli do wdrożeń z tego konkretnego środowiska. To bezpieczniejsze niż zaufanie całemu repozytorium.
+
+## Krok 5. Zapisz ustawienia w repozytorium
 
 ARN roli, nazwa bucketu i ID dystrybucji nie są tajne, więc zapisujemy je jako **zmienne** (*Variables*), a nie sekrety.
 
@@ -124,12 +169,20 @@ ARN roli, nazwa bucketu i ID dystrybucji nie są tajne, więc zapisujemy je jako
 
 | Nazwa zmiennej | Wartość |
 |---|---|
-| `AWS_ROLE_ARN` | ARN roli z kroku 3 |
+| `AWS_ROLE_ARN` | ARN roli z kroku 4 |
 | `AWS_REGION` | region bucketu, np. `us-east-2` |
 | `S3_BUCKET` | nazwa bucketu |
 | `CLOUDFRONT_DISTRIBUTION_ID` | ID dystrybucji CloudFront |
 
-## Krok 5. Dodaj workflow
+## Krok 6. Utwórz środowisko `demo` w GitHubie
+
+1. W repozytorium wejdź w *Settings → Environments* i kliknij **New environment**.
+2. Jako nazwę wpisz `demo` i kliknij **Configure environment**.
+3. W sekcji **Deployment branches and tags** wybierz **Selected branches and tags**, kliknij **Add deployment branch or tag rule** i dodaj gałąź `main`.
+
+Dzięki regule wdrożenie do środowiska `demo` może wystartować tylko z gałęzi `main`. Nazwa środowiska musi być identyczna z tą w `sub` roli IAM i w polu `environment` workflow.
+
+## Krok 7. Dodaj workflow
 
 1. W repozytorium utwórz plik `.github/workflows/deploy.yml` (*Add file → Create new file*, wpisz całą ścieżkę z ukośnikami) z poniższą treścią:
 
@@ -152,6 +205,7 @@ ARN roli, nazwa bucketu i ID dystrybucji nie są tajne, więc zapisujemy je jako
     jobs:
       deploy:
         runs-on: ubuntu-latest
+        environment: demo      # musi pasować do końcówki `sub` w roli IAM
         steps:
           - name: Pobierz kod
             uses: actions/checkout@v7
@@ -187,7 +241,7 @@ ARN roli, nazwa bucketu i ID dystrybucji nie są tajne, więc zapisujemy je jako
 
     Nazwy i wersje akcji (`actions/checkout@v7`, `aws-actions/configure-aws-credentials@v6`) mogą być nowsze. Sprawdź ich strony w GitHub Marketplace.
 
-## Krok 6. Sprawdź działanie
+## Krok 8. Sprawdź działanie
 
 1. W repozytorium otwórz zakładkę **Actions** i otwórz uruchomiony workflow. Wszystkie kroki powinny mieć zielone znaczniki ✅.
 2. W konsoli S3 otwórz bucket i sprawdź, czy pliki są na liście, a kolumna *Last modified* ma świeżą datę.
@@ -202,7 +256,8 @@ ARN roli, nazwa bucketu i ID dystrybucji nie są tajne, więc zapisujemy je jako
 
 | Objaw | Przyczyna | Co zrobić |
 |---|---|---|
-| `Credentials could not be loaded` lub `Not authorized to perform sts:AssumeRoleWithWebIdentity` | niezgodność w polityce zaufania | sprawdź w roli wartość `sub`: login, nazwa repozytorium i `main` muszą się zgadzać (wielkość liter ma znaczenie) |
+| `Credentials could not be loaded` lub `Not authorized to perform sts:AssumeRoleWithWebIdentity` | niezgodność w polityce zaufania | porównaj `sub` w roli z wartością pokazaną w *Settings → Actions → General*: numeryczne ID, nazwa repozytorium i środowisko muszą się zgadzać (wielkość liter ma znaczenie). Użycie starego formatu `repo:login/repo:...` powoduje ten błąd |
+| Ten sam błąd mimo poprawnego `sub` | w workflow brakuje `environment: demo` lub środowisko ma inną nazwę | dodaj `environment: demo` w jobie i utwórz środowisko o tej samej nazwie |
 | Brak `permissions: id-token: write` | workflow nie może poprosić o token OIDC | dodaj blok `permissions` jak w przykładzie |
 | `AccessDenied` przy `s3 sync` | polityka roli ma złą nazwę bucketu | sprawdź nazwę bucketu w obu liniach `Resource` |
 | `AccessDenied` przy `create-invalidation` | zły numer konta lub ID dystrybucji w polityce | popraw wartości w polityce |
