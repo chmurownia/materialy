@@ -43,7 +43,8 @@ Zapisz sobie: **nazwę bucketu**, **ID dystrybucji CloudFront**, **numer konta A
 5. W *Provider type* wybierz **OpenID Connect**.
 6. W *Provider URL* wpisz `https://token.actions.githubusercontent.com`.
 7. W *Audience* wpisz `sts.amazonaws.com`.
-8. Kliknij **Add provider**.
+8. Odznacz *Configure trusted identity propagation*
+9. Kliknij **Add provider**.
 
 ## Krok 2. Utwórz politykę z minimalnymi uprawnieniami
 
@@ -65,13 +66,20 @@ Rola ma dostać tylko to, co jest potrzebne: zapis do jednego bucketu i odświe�
         {
           "Sid": "ReadWriteObjects",
           "Effect": "Allow",
-          "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
+          "Action": [
+            "s3:PutObject", 
+            "s3:GetObject", 
+            "s3:DeleteObject"
+          ],
           "Resource": "arn:aws:s3:::NAZWA-BUCKETU/*"
         },
         {
           "Sid": "InvalidateCloudFront",
           "Effect": "Allow",
-          "Action": "cloudfront:CreateInvalidation",
+          "Action": [
+            "cloudfront:GetInvalidation", 
+            "cloudfront:CreateInvalidation"
+          ],
           "Resource": "arn:aws:cloudfront::NUMER-KONTA:distribution/ID-DYSTRYBUCJI"
         }
       ]
@@ -94,26 +102,12 @@ Przykład:
 repo:chmurownia@331737546/demo@1391044409:environment:demo
 ```
 
-!!! danger "Stary format już nie zadziała"
-
-    Jeśli w polityce zaufania roli wpiszesz stary format (np. `repo:organizacja/repozytorium:ref:refs/heads/main`), uwierzytelnienie się nie powiedzie i zobaczysz błąd:
-
-    ```
-    Not authorized to perform sts:AssumeRoleWithWebIdentity
-    ```
-
 **Jak znaleźć swój `sub`:**
 
-- **W GitHubie.** W repozytorium wejdź w *Settings → Actions → General* (sekcja dotycząca OIDC). GitHub pokazuje tam dokładny `sub`, który wysyła. Skopiuj go w całości.
-- **Z API.** Numeryczne ID pobierzesz poleceniem (podmień organizację i nazwę repozytorium):
-
-    ```bash
-    gh api repos/ORGANIZACJA/NAZWA_REPO --jq '{owner_id: .owner.id, repo_id: .id}'
-    ```
-
-    Wynik `owner_id` to `<ID_ORG>`, a `repo_id` to `<ID_REPO>`.
+- **W GitHubie.** W repozytorium wejdź w *Settings → Actions → OIDC*. GitHub pokazuje tam dokładny `sub`, który wysyła. Skopiuj go w całości.
 
 Zapisz wartość `sub` w formacie z końcówką `:environment:demo`. Nazwę środowiska `demo` utworzysz w kroku 6.
+
 
 ## Krok 4. Utwórz rolę dla GitHub Actions
 
@@ -170,7 +164,7 @@ ARN roli, nazwa bucketu i ID dystrybucji nie są tajne, więc zapisujemy je jako
 | Nazwa zmiennej | Wartość |
 |---|---|
 | `AWS_ROLE_ARN` | ARN roli z kroku 4 |
-| `AWS_REGION` | region bucketu, np. `us-east-2` |
+| `AWS_REGION` | region bucketu, np. `eu-north-1` |
 | `S3_BUCKET` | nazwa bucketu |
 | `CLOUDFRONT_DISTRIBUTION_ID` | ID dystrybucji CloudFront |
 
