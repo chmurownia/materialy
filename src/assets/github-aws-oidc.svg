@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 500" width="1060" height="500" role="img" aria-labelledby="t d">
+  <title id="t">Połączenie GitHub Actions z AWS przez OpenID Connect</title>
+  <desc id="d">Workflow prosi dostawcę OIDC GitHuba o token JWT. Wysyła go do AWS STS z żądaniem przejęcia roli. AWS sprawdza dostawcę tożsamości w IAM oraz politykę zaufania roli, po czym zwraca tymczasowe poświadczenia. Workflow używa ich do S3 i CloudFront.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker>
+    <style>
+      text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:#0f172a}
+      .h{font-size:17px;font-weight:700}
+      .s{font-size:14px;fill:#475569}
+      .l{font-size:13px;font-weight:600;fill:#334155}
+      .m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;fill:#334155}
+    </style>
+  </defs>
+  <rect width="1060" height="500" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- GitHub -->
+  <rect x="30" y="30" width="240" height="90" rx="10" fill="#f1f5f9" stroke="#24292f" stroke-width="2"/>
+  <text x="150" y="58" text-anchor="middle" class="h">Dostawca OIDC GitHub</text>
+  <text x="150" y="80" text-anchor="middle" class="m">token.actions.githubusercontent.com</text>
+  <text x="150" y="102" text-anchor="middle" class="s">wystawia podpisany token JWT</text>
+
+  <rect x="30" y="200" width="240" height="100" rx="10" fill="#f1f5f9" stroke="#24292f" stroke-width="2"/>
+  <text x="150" y="228" text-anchor="middle" class="h">Workflow GitHub Actions</text>
+  <text x="150" y="254" text-anchor="middle" class="m">environment: demo</text>
+  <text x="150" y="274" text-anchor="middle" class="m">permissions: id-token: write</text>
+
+  <line x1="70" y1="198" x2="70" y2="122" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="78" y="150" class="l">1. prosi o token</text>
+  <line x1="230" y1="122" x2="230" y2="198" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="222" y="180" text-anchor="end" class="l">2. token JWT</text>
+
+  <!-- AWS -->
+  <rect x="400" y="30" width="360" height="400" rx="12" fill="#fffbeb" stroke="#ff9900" stroke-width="2.5"/>
+  <text x="420" y="56" class="h">AWS (Twoje konto)</text>
+
+  <rect x="420" y="70" width="320" height="82" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+  <text x="580" y="96" text-anchor="middle" class="h">IAM: Identity provider</text>
+  <text x="580" y="118" text-anchor="middle" class="s">OpenID Connect (Add provider)</text>
+  <text x="580" y="138" text-anchor="middle" class="m">audience: sts.amazonaws.com</text>
+
+  <rect x="420" y="200" width="320" height="90" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+  <text x="580" y="232" text-anchor="middle" class="h">AWS STS</text>
+  <text x="580" y="256" text-anchor="middle" class="m">AssumeRoleWithWebIdentity</text>
+
+  <rect x="420" y="338" width="320" height="80" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+  <text x="580" y="362" text-anchor="middle" class="h">Rola IAM</text>
+  <text x="580" y="384" text-anchor="middle" class="s">polityka zaufania: aud i sub</text>
+  <text x="580" y="404" text-anchor="middle" class="s">polityka uprawnień: S3 i CloudFront</text>
+
+  <line x1="580" y1="198" x2="580" y2="154" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="590" y="182" class="l">4. sprawdza dostawcę</text>
+  <line x1="580" y1="292" x2="580" y2="336" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="590" y="320" class="l">5. sprawdza sub i aud</text>
+
+  <!-- workflow <-> STS -->
+  <line x1="272" y1="225" x2="416" y2="225" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="344" y="215" text-anchor="middle" class="l">3. token + rola</text>
+  <line x1="416" y1="268" x2="272" y2="268" stroke="#15803d" stroke-width="2" marker-end="url(#g)"/>
+  <text x="344" y="290" text-anchor="middle" class="l" style="fill:#15803d">6. klucze tymczasowe</text>
+
+  <!-- zasoby -->
+  <rect x="830" y="320" width="200" height="110" rx="10" fill="#f0fdf4" stroke="#3f8624" stroke-width="2"/>
+  <text x="930" y="350" text-anchor="middle" class="h">Zasoby AWS</text>
+  <text x="930" y="376" text-anchor="middle" class="s">Bucket S3</text>
+  <text x="930" y="398" text-anchor="middle" class="s">Dystrybucja CloudFront</text>
+
+  <line x1="742" y1="378" x2="826" y2="378" stroke="#475569" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <text x="784" y="362" text-anchor="middle" class="s" style="font-size:12px">uprawnienia</text>
+  <text x="784" y="396" text-anchor="middle" class="s" style="font-size:12px">z roli</text>
+
+  <path d="M150 302 V468 H930 V432" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#g)"/>
+  <text x="540" y="460" text-anchor="middle" class="l" style="fill:#15803d">7. aws s3 sync i create-invalidation z kluczami tymczasowymi</text>
+</svg>

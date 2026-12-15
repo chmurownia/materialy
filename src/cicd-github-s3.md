@@ -21,6 +21,18 @@ GitHub Actions musi mieć uprawnienia do Twojego konta AWS. Są dwa sposoby:
 
 Użyjemy OIDC. Rola IAM ufa tokenowi z GitHuba tylko wtedy, gdy pochodzi z **Twojego repozytorium i wskazanego środowiska** (*environment*). Tokeny są ważne krótko (domyślnie godzinę).
 
+![Schemat połączenia GitHub Actions z AWS przez OpenID Connect: token JWT, AWS STS, rola IAM i tymczasowe poświadczenia](assets/github-aws-oidc.svg)
+
+Jak przebiega logowanie przez OIDC (numery odpowiadają strzałkom na schemacie):
+
+1. Job w workflow prosi dostawcę OIDC GitHuba o token. Wymaga to uprawnienia `id-token: write`.
+2. GitHub zwraca podpisany **token JWT**. Zawiera on m.in. `aud` (odbiorcę) oraz `sub`, czyli identyfikator repozytorium i środowiska.
+3. Akcja `configure-aws-credentials` wysyła token do **AWS STS** i prosi o przejęcie roli IAM (`AssumeRoleWithWebIdentity`).
+4. AWS sprawdza, czy token pochodzi od dostawcy dodanego w **IAM → Identity providers** (krok 1) i czy podpis jest prawidłowy.
+5. AWS porównuje `aud` i `sub` z **polityką zaufania** roli (krok 4). Jeśli się zgadzają, rola może zostać przejęta.
+6. STS zwraca **tymczasowe klucze** dostępu, ważne krótko.
+7. Workflow używa ich do kopiowania plików do S3 i odświeżenia CloudFront. Zakres działania ogranicza **polityka uprawnień** roli (krok 2).
+
 !!! warning "Nie zapisuj kluczy AWS w repozytorium"
 
     Klucze dostępu w kodzie lub w pliku `.env` trafiają do historii gita i mogą zostać wykryte przez boty w ciągu minut. Tak jak w przypadku tokenów GitHub nie zapisuj ich w żadnym pliku.
@@ -250,7 +262,7 @@ Dzięki regule wdrożenie do środowiska `demo` może wystartować tylko z gał�
 
 | Objaw | Przyczyna | Co zrobić |
 |---|---|---|
-| `Credentials could not be loaded` lub `Not authorized to perform sts:AssumeRoleWithWebIdentity` | niezgodność w polityce zaufania | porównaj `sub` w roli z wartością pokazaną w *Settings → Actions → General*: numeryczne ID, nazwa repozytorium i środowisko muszą się zgadzać (wielkość liter ma znaczenie). Użycie starego formatu `repo:login/repo:...` powoduje ten błąd |
+| `Credentials could not be loaded` lub `Not authorized to perform sts:AssumeRoleWithWebIdentity` | niezgodność w polityce zaufania | porównaj `sub` w roli z wartością pokazaną w *Settings → Actions → OIDC*: numeryczne ID, nazwa repozytorium i środowisko muszą się zgadzać (wielkość liter ma znaczenie). Użycie starego formatu `repo:login/repo:...` powoduje ten błąd |
 | Ten sam błąd mimo poprawnego `sub` | w workflow brakuje `environment: demo` lub środowisko ma inną nazwę | dodaj `environment: demo` w jobie i utwórz środowisko o tej samej nazwie |
 | Brak `permissions: id-token: write` | workflow nie może poprosić o token OIDC | dodaj blok `permissions` jak w przykładzie |
 | `AccessDenied` przy `s3 sync` | polityka roli ma złą nazwę bucketu | sprawdź nazwę bucketu w obu liniach `Resource` |
