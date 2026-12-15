@@ -10,28 +10,29 @@ Do tej pory pliki wgrywałeś do S3 ręcznie w konsoli. Teraz repozytorium na Gi
 
 To zadanie łączy dwie rzeczy z poprzednich lekcji: workflow z GitHub Actions i bucket S3 z dystrybucją CloudFront.
 
-## Jak GitHub dostaje dostęp do AWS
+## Jak GitHub Actions dostaje dostęp do AWS
 
-GitHub Actions musi mieć uprawnienia do Twojego konta AWS. Są dwa sposoby:
+Wyobraź sobie, że chcesz wejść na szkolne wydarzenie. Zamiast dostawać na stałe klucz do budynku, pokazujesz organizatorowi bilet. Organizator sprawdza, czy bilet jest prawdziwy i czy pozwala Ci wejść. Jeśli tak, dostajesz opaskę ważną tylko na czas wydarzenia.
 
-| Sposób | Opis | Ocena |
-|---|---|---|
-| **Klucze dostępu IAM** (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) | długo ważne hasło zapisane w sekretach GitHub | niezalecany: klucz może wyciec i działa, dopóki go nie usuniesz |
-| **OIDC** (OpenID Connect) | GitHub przy każdym uruchomieniu dostaje tymczasowe uprawnienia do wskazanej roli IAM | **zalecany: nie ma żadnego klucza do zapisania ani wycieku** |
+Podobnie działa **OIDC** (OpenID Connect): dzięki niemu GitHub Actions może potwierdzić swoją tożsamość w AWS, bez zapisywania stałych kluczy AWS w GitHubie.
 
-Użyjemy OIDC. Rola IAM ufa tokenowi z GitHuba tylko wtedy, gdy pochodzi z **Twojego repozytorium i wskazanego środowiska** (*environment*). Tokeny są ważne krótko (domyślnie godzinę).
+W naszym ćwiczeniu AWS wpuszcza tylko workflow z **określonego repozytorium i środowiska**. Po sprawdzeniu jego tożsamości przyznaje mu tymczasowe dane dostępowe. Określa też, co workflow może zrobić: wysłać pliki do S3 i odświeżyć CloudFront.
 
 ![Schemat połączenia GitHub Actions z AWS przez OpenID Connect: token JWT, AWS STS, rola IAM i tymczasowe poświadczenia](assets/github-aws-oidc.svg)
 
-Jak przebiega logowanie przez OIDC (numery odpowiadają strzałkom na schemacie):
+### Co dzieje się krok po kroku?
 
-1. Job w workflow prosi dostawcę OIDC GitHuba o token. Wymaga to uprawnienia `id-token: write`.
-2. GitHub zwraca podpisany **token JWT**. Zawiera on m.in. `aud` (odbiorcę) oraz `sub`, czyli identyfikator repozytorium i środowiska.
-3. Akcja `configure-aws-credentials` wysyła token do **AWS STS** i prosi o przejęcie roli IAM (`AssumeRoleWithWebIdentity`).
-4. AWS sprawdza, czy token pochodzi od dostawcy dodanego w **IAM → Identity providers** (krok 1) i czy podpis jest prawidłowy.
-5. AWS porównuje `aud` i `sub` z **polityką zaufania** roli (krok 4). Jeśli się zgadzają, rola może zostać przejęta.
-6. STS zwraca **tymczasowe klucze** dostępu, ważne krótko.
-7. Workflow używa ich do kopiowania plików do S3 i odświeżenia CloudFront. Zakres działania ogranicza **polityka uprawnień** roli (krok 2).
+Numery odpowiadają strzałkom na schemacie:
+
+1. Workflow prosi GitHuba o **token**, czyli swój „bilet”. Pozwala mu na to ustawienie `id-token: write`.
+2. GitHub wydaje podpisany token. Zawiera on m.in. informację, **dla kogo jest przeznaczony** (`aud`) i **skąd pochodzi workflow** (`sub`).
+3. Akcja `configure-aws-credentials` pokazuje token usłudze **AWS STS** i prosi o dostęp jako wskazana rola IAM.
+4. AWS sprawdza, czy token jest prawdziwy i czy wystawił go zaufany dostawca — w tym przypadku GitHub.
+5. AWS sprawdza `aud` i `sub` w **polityce zaufania** roli. To lista warunków określających, **kto może korzystać z roli**.
+6. Jeśli wszystko się zgadza, STS wydaje workflow **tymczasowe dane dostępowe**. Po pewnym czasie przestają one działać.
+7. Workflow używa tych danych do wysłania plików do S3 i odświeżenia CloudFront. **Polityka uprawnień** roli określa, **co wolno mu zrobić**.
+
+**Zapamiętaj:** polityka zaufania odpowiada na pytanie „kto może wejść?”, a polityka uprawnień — „co może zrobić po wejściu?”.
 
 !!! warning "Nie zapisuj kluczy AWS w repozytorium"
 
